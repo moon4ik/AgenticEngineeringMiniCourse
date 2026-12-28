@@ -91,7 +91,7 @@ C4Container
 - Нові тести → `test/*.test.js`, за зразком `test/skeleton.test.js`.
 - Нові скрипти → `scripts/*.mjs`.
 - Фікстури → `fixtures/claude-home/`; після змін `node scripts/pin-fixture-mtimes.mjs`.
-- Фічі й специфікації → `docs/features/<slug>/` (зараз `session-index`: лише `.size`=standard, `.route`=S).
+- Фічі й специфікації → `docs/features/<slug>/` (зараз `session-index`: лише `.size`=S, `.route`=standard).
 
 ## Constraints & known tech-debt
 
