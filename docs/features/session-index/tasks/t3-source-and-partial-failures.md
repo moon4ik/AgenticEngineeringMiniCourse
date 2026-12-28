@@ -111,6 +111,7 @@ Internal — no API surface.
 - [ ] `statSync` домашньої теки й `projects`, `realpathSync`, `readdirSync` за одним правилом: `ENOENT` → порожньо, інше → `unreadable` — `lib/claude/index.js`
 - [ ] Збій переліку теки проєкту → `skippedProjects`; збій `lstat` файла → `skippedFiles`; без запису в консоль — `lib/claude/index.js`
 - [ ] Тести на тимчасових синтетичних даних; сценарії, які система не дає створити, пропускаються з названою причиною — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `missing home, missing projects or dangling root link is empty`; `no eligible files is empty`; `file in place of projects or home is unreadable`; `link loop at the root is unreadable`; `projects folder without list permission is unreadable`; `failing project listing is skipped and counted`; `project without list permission is skipped`; `file removed between listing and metadata is skipped` — `test/*.test.js`
 
 ## Edge cases
 

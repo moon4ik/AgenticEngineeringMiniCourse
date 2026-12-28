@@ -4,7 +4,7 @@ title: "Підключити список сесій до GET / із розбо�
 layer: "ports"
 deps: ["T1", "T5", "T7"]
 blocks: []
-acs: ["AC-01", "AC-04", "AC-05", "AC-13", "AC-14"]
+acs: ["AC-01", "AC-04", "AC-05", "AC-12", "AC-13", "AC-14"]
 files_hint: ["server.js"]
 owner: "maintainer"
 estimate: "M"
@@ -107,15 +107,6 @@ No DB changes.
 > | `skippedFiles` | ціле ≥0 | файли, метадані яких не отримано |
 > | `rejectedLinks` | ціле ≥0 | відхилені symlink (FR-11) |
 >
-> | Поле рядка | Тип | Значення |
-> |---|---|---|
-> | `sessionId` | string | імʼя файла без `.jsonl`; небезпечні символи замінено на `U+FFFD` |
-> | `projectName` | string \| null | остання непорожня частина `cwd` (поділ за `/` і `\`); `null` для похідного шляху або якщо частини немає |
-> | `projectPath` | string | відповідний `cwd` без змін або похідний шлях (FR-02) з `U+FFFD` замість небезпечних |
-> | `derived` | boolean | `true`, якщо шлях відновлено з імені теки |
-> | `sizeBytes` | ціле ≥0 | розмір файла |
-> | `mtimeMs` | ціле | час зміни, мілісекунди, дрібніші частки відкинуто |
->
 > — `sad.md §5, «Дані сторінки», abridged` · full text: [sad.md](../sad.md)
 
 > **Аргумент view:** `renderSessionIndex({ ...результат listSessions, claudeHome, invalidLimit })`: крім полів із таблиць вище, `claudeHome` (string) це шлях домашньої теки для рядка `Reading …`, а `invalidLimit` (boolean) дорівнює `true`, коли параметр `limit` недійсний.
@@ -150,6 +141,14 @@ No DB changes.
 >
 > — `spec.md §5, AC-05, verbatim` · full text: [spec.md](../spec.md)
 
+### AC-12 — names are shown as text
+
+> **Given** імʼя теки проєкту, імʼя файла сесії або відповідний `cwd` містить символи розмітки
+> **When** розробник відкриває список
+> **Then** бачить ці символи як звичайний текст, без зміни розмітки сторінки; небезпечний символ в імені теки чи файла показано як `U+FFFD`, а `cwd` з таким символом не використано
+>
+> — `spec.md §5, AC-12, verbatim` · full text: [spec.md](../spec.md)
+
 ### AC-13 — unchanged behaviour
 
 > **Given** скелет має перевірку здоровʼя, оболонку з CSP, перемикач теми, рядок із шляхом домашньої теки та привʼязку лише до `127.0.0.1`
@@ -170,8 +169,10 @@ No DB changes.
 
 - [ ] Розбір `req.query.limit`: лише рядок із цифр, 1–1000, інакше 50 й `invalidLimit: true`; повтор параметра приходить масивом — `server.js`
 - [ ] Імпорт `listSessions`; `GET /` віддає `layout({ title: 'agent-ops', body: renderSessionIndex({ ...result, claudeHome: claudeHome(), invalidLimit }) })`, заглушку прибрати — `server.js`
-- [ ] Інтеграційні тести через `startServer()`: шість сесій, `limit`, незмінність джерела (знімок імен, розмірів і mtime) — `test/*.test.js`
+- [ ] Інтеграційні тести через `startServer()`: шість сесій, `limit`, незмінність джерела (знімок дерева: імена, типи, розміри, mtime, цілі посилань, хеш вмісту; окремо спостерігач за відкриттями) — `test/*.test.js`
 - [ ] `npm run demo`: оглянути сторінку у світлій і темній темі та на вузькому екрані, записати, що видно
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `default list shows all six fixture sessions newest first`; `limit keeps only the newest rows and reports shown of total`; `limit at or above total shows no truncation message`; `skipped files are not part of the total`; `malformed limit values are rejected`; `boundary and zero-padded limits are accepted`; `invalid limit falls back to fifty with a warning`; `file in place of projects or home is unreadable`; `symlinked agent home lists the same sessions`; `markup in folder, file and cwd stays text end to end`; `skeleton tests pass unchanged`; `page keeps policy, reading line and static assets`; `started app accepts loopback only`; `source tree is identical after every kind of request`; `source is only ever opened for reading` — `test/*.test.js`
+- [ ] `file in place of projects or home is unreadable` (AC-07, T3) і `symlinked agent home lists the same sessions` (AC-11, T4) тут повторити через `GET /`: відповідь на повторний запит і заданий шлях у `Reading …`
 
 ## Edge cases
 
@@ -186,7 +187,7 @@ No DB changes.
 ## Definition of Done
 
 - [ ] інтеграційні тести проходять для шести рядків, ліміту й неправильного значення (AC-01, AC-04, AC-05)
-- [ ] наявна поведінка й джерело не змінені (AC-13, AC-14)
+- [ ] розмітка в даних лишається текстом (AC-12); наявна поведінка й джерело не змінені (AC-13, AC-14)
 - [ ] огляд `npm run demo` у двох темах виконаний і записаний
 - [ ] усі наведені вище обмеження досі виконуються; залежність лишилася одна (`express`); у `CLAUDE_HOME` нічого не пишеться
 - [ ] `npm run verify` пройшов; фактичний результат записано; три тести `test/skeleton.test.js` не змінені

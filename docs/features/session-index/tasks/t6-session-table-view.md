@@ -142,6 +142,7 @@ No DB changes.
 - [ ] Модифікатор `.project.stacked`: колонка, перенос без обрізання, без inline-стилів — `public/style.css`
 - [ ] Зареєструвати `.project.stacked` і позначку `derived path` — `docs/design-system.md`; додати другий файл шару — `views/AGENTS.md`
 - [ ] Тести функції на моделях-обʼєктах — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `row renders project, id, size and local time`; `markup in data is rendered as text`; `derived row is marked and has no name` — `test/*.test.js`
 
 ## Edge cases
 

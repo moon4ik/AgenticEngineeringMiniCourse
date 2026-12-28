@@ -135,6 +135,7 @@ No DB changes.
 
 - [ ] Порядок блоків: попередження `limit`, пропуски, `Showing {N} of {total} sessions`, далі таблиця, `empty()` або помилка — `views/session-index.js`
 - [ ] Тести кожного стану й поєднань на моделях-обʼєктах — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `warning is shown with empty and unreadable states`; `unreadable state replaces the empty state`; `only skipped entries show empty state with counts` — `test/*.test.js`
 
 ## Edge cases
 

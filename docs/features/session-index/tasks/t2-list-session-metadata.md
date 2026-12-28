@@ -155,6 +155,7 @@ Internal — no API surface. Функцію `listSessions({ limit })` викли
 - [ ] Експорт `listSessions`; файл не відкривати й вміст не читати — `lib/claude/index.js`
 - [ ] У «Де що лежить» дописати, що адаптер віддає `listSessions` — `AGENTS.md`
 - [ ] Тести на фікстурах і тимчасовій синтетичній теці — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `equal mtimes are ordered by project folder then file name`; `one millisecond decides order within the same shown minute`; `sub-millisecond difference is treated as a tie`; `limit keeps only the newest rows and reports shown of total`; `nested, foreign and service files never become rows`; `folders without cwd show derived paths`; `non-uuid session file is listed` — `test/*.test.js`
 
 ## Edge cases
 

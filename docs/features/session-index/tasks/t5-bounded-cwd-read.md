@@ -4,7 +4,7 @@ title: "Читати відповідний cwd показаних рядків 
 layer: "infra"
 deps: ["T4"]
 blocks: ["T8"]
-acs: ["AC-01", "AC-03", "AC-12", "AC-18"]
+acs: ["AC-01", "AC-03", "AC-10", "AC-12", "AC-18"]
 files_hint: ["lib/claude/index.js"]
 owner: "maintainer"
 estimate: "M"
@@ -103,6 +103,14 @@ Internal — no API surface.
 >
 > — `spec.md §5, AC-03, verbatim` · full text: [spec.md](../spec.md)
 
+### AC-10 — symlink boundary
+
+> **Given** у теці проєкту є посилання з іменами файлів сесії: на основну сесію, на файл назовні, на вкладений файл і на неіснуючу ціль; а також посилання `latest` назовні. Прямо в теці проєктів є посилання на теку проєкту в її межах і на теку назовні
+> **When** розробник відкриває список
+> **Then** кожна сесія представлена одним рядком із проєктом, де вона лежить, посилання рядків не додають, а сторінка показує рівно чотири відхилені посилання без шляхів і цілей (`latest` не рахується)
+>
+> — `spec.md §5, AC-10, verbatim` · full text: [spec.md](../spec.md)
+
 ### AC-12 — names are shown as text
 
 > **Given** імʼя теки проєкту, імʼя файла сесії або відповідний `cwd` містить символи розмітки
@@ -125,6 +133,7 @@ Internal — no API surface.
 - [ ] Читати не більше 65536 байтів, розбирати повні рядки, брати перший відповідний `cwd` верхнього рівня; `projectName` з останньої непорожньої частини — `lib/claude/index.js`
 - [ ] `catch` без привʼязки, без запису в консоль і без кешу — `lib/claude/index.js`
 - [ ] Тести на тимчасових синтетичних даних: чужий, вкладений, обрізаний, зіпсований `cwd`, підміна на посилання чи спеціальний файл — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `project name comes from the last non-empty cwd segment`; `empty file yields a derived row`; `corrupt file yields a derived row`; `corrupt file still uses cwd from a complete record`; `file whose content cannot be opened stays listed`; `link targets are never opened`; `direction override in names becomes a replacement character`; `cwd with unsafe characters is not used`; `foreign or nested cwd is ignored`; `unparseable record with cwd is ignored`; `record crossing the read window is ignored`; `last record without newline counts only at end of file`; `cwd length and long folder prefix limits`; `no more than the window is read from shown files only`; `file swapped for a link after listing is not read`; `file swapped for another file after listing is not read`; `file swapped for a special file does not hang` — `test/*.test.js`
 
 ## Edge cases
 
@@ -141,5 +150,6 @@ Internal — no API surface.
 
 - [ ] на фікстурах шість рядків мають назву й шлях із `cwd` (AC-01, частина адаптера)
 - [ ] тести нечитабельного вмісту, `cwd` з небезпечним символом і недовіреного `cwd` проходять (AC-03, AC-12, AC-18)
+- [ ] цілі відхилених посилань не відкриваються й не читаються, дозволені файли спостерігач бачить (AC-10)
 - [ ] усі наведені вище обмеження досі виконуються; залежність лишилася одна (`express`); у `CLAUDE_HOME` нічого не пишеться
 - [ ] `npm run verify` пройшов; фактичний результат записано; три тести `test/skeleton.test.js` не змінені

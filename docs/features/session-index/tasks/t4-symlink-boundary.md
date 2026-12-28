@@ -95,6 +95,7 @@ Internal — no API surface.
 
 - [ ] Symlink прямо в `projects` з будь-яким імʼям і symlink з імʼям файла сесії в теці проєкту: `realpathSync`, прийнята ціль лише основна сесія або тека проєкту під справжнім коренем, інакше `rejectedLinks` — `lib/claude/index.js`
 - [ ] Тести на тимчасових синтетичних даних, зокрема symlink-корінь; неможливість створити посилання → пропуск із причиною — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `exactly four rejected links are counted and add no rows`; `looping or inaccessible link target is rejected`; `hard links are listed as two sessions`; `symlinked agent home lists the same sessions`; `symlinked projects folder is the boundary` — `test/*.test.js`
 
 ## Edge cases
 

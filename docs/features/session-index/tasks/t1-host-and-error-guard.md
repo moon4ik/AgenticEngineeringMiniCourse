@@ -100,6 +100,7 @@ No DB changes.
 - [ ] Обробник помилок останнім: 4xx зберігає статус і віддає його загальну назву, інше 500 `Internal error`; за `res.headersSent` лише закрити зʼєднання; у консоль нічого; named export `errorHandler` — `server.js`
 - [ ] Тест 500: змонтувати `errorHandler` в окремий Express-застосунок із маршрутом, що кидає помилку; тестового маршруту в `server.js` немає — `test/*.test.js`
 - [ ] Тести: локальні імена з портом і без, інший регістр, чужі й схожі імена, запит без імені, `/`, `/api/health`, статика, 412/416 статики (свій `Host` через `node:http`) — `test/*.test.js`
+- [ ] Перевірки з `spec.md` Test plan, назви дослівно: `foreign or missing host is refused on every route`; `local names with or without port are served`; `local host pattern accepts only the two names`; `request errors reveal no details`; `unexpected error reveals no details`; `skeleton tests pass unchanged` — `test/*.test.js`
 
 ## Edge cases
 
@@ -113,7 +114,7 @@ No DB changes.
 
 ## Definition of Done
 
-- [ ] тест повертає 403 для чужого імені й запиту без імені на списку, health і статиці (AC-15)
+- [ ] тест на списку, health і статиці: чужий `Host` отримує 403; запит без `Host` отримує відмову без даних (HTTP/1.1: 400 від Node, HTTP/1.0: 403) (AC-15)
 - [ ] локальні запити, CSP, перемикач теми й привʼязка до `127.0.0.1` працюють як раніше (AC-13)
 - [ ] тест `errorHandler`: 500 `Internal error`, у тілі немає тексту помилки й стека, у консоль нічого не записано
 - [ ] усі наведені вище обмеження досі виконуються; залежність лишилася одна (`express`); у `CLAUDE_HOME` нічого не пишеться
