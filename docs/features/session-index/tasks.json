@@ -1,0 +1,163 @@
+{
+  "slug": "session-index",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Відхиляти чужий Host на всіх маршрутах і віддавати помилки без подробиць",
+      "layer": "ports",
+      "deps": [],
+      "acs": [
+        "AC-15",
+        "AC-13"
+      ],
+      "dod": "Запит із чужим Host або без нього отримує 403 `Forbidden` на `/`, `/api/health` і статиці, локальні імена працюють як раніше, помилка статики зі статусом 412 чи 416 віддає лише назву статусу, а `errorHandler` на неочікувану помилку віддає 500 `Internal error` без тексту помилки й запису в консоль.",
+      "files_hint": [
+        "server.js"
+      ],
+      "file": "docs/features/session-index/tasks/t1-host-and-error-guard.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Додати listSessions: перелік сесій із метаданих, порядок, ліміт і похідний шлях",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-04",
+        "AC-09",
+        "AC-16",
+        "AC-17"
+      ],
+      "dod": "`listSessions({ limit })` на фікстурах і тимчасових даних повертає модель із SAD §5 з рядками лише основних файлів сесій, у заданому порядку, не довшу за `limit`, і з похідними шляхами.",
+      "files_hint": [
+        "lib/claude/index.js",
+        "AGENTS.md"
+      ],
+      "file": "docs/features/session-index/tasks/t2-list-session-metadata.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Відрізняти порожнє джерело від непрочитаного й рахувати пропущені проєкти та файли",
+      "layer": "infra",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "Відсутня тека дає `ok` із порожнім списком, інша помилка кореня дає `unreadable` з нулями, а збій проєкту чи файла лише збільшує відповідний лічильник, і решта сесій лишається.",
+      "files_hint": [
+        "lib/claude/index.js"
+      ],
+      "file": "docs/features/session-index/tasks/t3-source-and-partial-failures.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Класифікувати symlink у межах теки проєктів і рахувати відхилені",
+      "layer": "infra",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "Посилання ніколи не додають рядків, відхилені рахуються в `rejectedLinks` за правилом FR-11, а symlink як домашня тека чи `projects` читається як звичайна тека.",
+      "files_hint": [
+        "lib/claude/index.js"
+      ],
+      "file": "docs/features/session-index/tasks/t4-symlink-boundary.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Читати відповідний cwd показаних рядків з обмеженнями FR-14",
+      "layer": "infra",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-12",
+        "AC-18"
+      ],
+      "dod": "Показані рядки отримують назву й шлях лише з відповідного `cwd` у перших 65536 байтах того самого файла, а в усіх інших випадках лишаються похідними без тексту помилок і розмов.",
+      "files_hint": [
+        "lib/claude/index.js"
+      ],
+      "file": "docs/features/session-index/tasks/t5-bounded-cwd-read.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Створити renderSessionIndex із таблицею сесій і стилем .project.stacked",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-12",
+        "AC-16"
+      ],
+      "dod": "`renderSessionIndex` для моделі з рядками повертає body із `h1`, рядком `Reading …` і таблицею з чотирма колонками, де кожне значення з даних екрановане, а формати розміру й часу відповідають SAD.",
+      "files_hint": [
+        "views/session-index.js",
+        "public/style.css",
+        "views/AGENTS.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/session-index/tasks/t6-session-table-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Додати в renderSessionIndex порожній стан, помилку, пропуски, обрізання й попередження limit",
+      "layer": "ui",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-10"
+      ],
+      "dod": "Для кожного стану з таблиці SAD `renderSessionIndex` повертає саме вказані написи й компоненти в заданому порядку блоків, без порожнього стану за `unreadable`.",
+      "files_hint": [
+        "views/session-index.js"
+      ],
+      "file": "docs/features/session-index/tasks/t7-page-states-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Підключити список сесій до GET / із розбором limit",
+      "layer": "ports",
+      "deps": [
+        "T1",
+        "T5",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-05",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "`GET /` на фікстурах віддає 200 зі списком шести сесій, застосовує `limit` за контрактом, не змінює джерело, і три тести скелета проходять без змін.",
+      "files_hint": [
+        "server.js"
+      ],
+      "file": "docs/features/session-index/tasks/t8-wire-session-index-route.md",
+      "status": "todo"
+    }
+  ]
+}
