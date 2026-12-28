@@ -2,7 +2,7 @@
 status: Draft
 owner: "maintainer"
 reviewers: ["maintainer"]
-updated_at: "2026-12-24"
+updated_at: "2026-12-28"
 feature_size: S
 target_surfaces: [web-frontend, backend-service]
 ---
@@ -189,6 +189,8 @@ C4Container
 Усередині адаптера `dev`, `ino`, `size` і `mtimeMs` лишаються `BigInt` (`lstatSync` і `fstatSync` з `{ bigint: true }`); у модель `sizeBytes` і `mtimeMs` віддаються як `Number(...)`.
 
 За `status: 'unreadable'` масив порожній, а всі лічильники 0.
+
+**Аргумент view:** `renderSessionIndex({ ...результат listSessions, claudeHome, invalidLimit })`: крім полів із таблиць вище, `claudeHome` (string) це шлях домашньої теки для рядка `Reading …`, а `invalidLimit` (boolean) дорівнює `true`, коли параметр `limit` недійсний.
 
 **Порядок:** `mtimeMs` за спаданням, далі імʼя теки проєкту, далі імʼя файла за зростанням; порівняння рядків операторами `<` і `>` (без локалі). Спершу сортування всіх, потім обрізання.
 
