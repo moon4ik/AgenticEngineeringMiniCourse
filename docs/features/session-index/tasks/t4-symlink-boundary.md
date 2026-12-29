@@ -9,8 +9,8 @@ files_hint: ["lib/claude/index.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Класифікувати symlink у межах теки проєктів і рахувати відхилені

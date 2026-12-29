@@ -72,7 +72,7 @@
         "lib/claude/index.js"
       ],
       "file": "docs/features/session-index/tasks/t4-symlink-boundary.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

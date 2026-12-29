@@ -134,7 +134,7 @@ updated_at: "2026-12-29"
 | T1 | `npm run verify`: exit 1, 5 pass, 4 fail; `200 !== 403`; GOOD red; `a30795fe65bbb14c1c47a4ab05c5e77aecebba04` | `npm run verify`: 9/9; хеш той самий | exit 0; `tests 9, pass 9, fail 0, skipped 0` | Захищене без змін. Не доведено: див. T1 під таблицею |
 | T2 | `npm run verify`: 9 pass, 10 fail; `lib/claude/index.js must export listSessions`; GOOD red; `6a04de02`. Тест про порядок мав помилку (теки `-b` і `-B` зливаються на macOS): виправлено, RED повторено на коді з `HEAD` (10 fail), `d7f2440a` | `npm run verify`: 19/19; `d7f2440a` | exit 0; `tests 19, pass 19, fail 0, skipped 0` | Захищене без змін. Не доведено: Windows, Node 22/24. Збої проєкту чи файла ще кидають помилку (T3), `cwd` не читається (T5). Тест `direction override…` з чекліста T5 написано тут, бо код належить T2 |
 | T3 | `npm run verify`: 24 pass, 8 fail; напр. `ENOTDIR: not a directory, scandir …/projects`; GOOD red. Наявна поведінка: `missing home…`, `no eligible files is empty`. Очищення в тесті мало помилку (порядок `t.after`): виправлено, RED повторено на коді з `HEAD` (ті самі 8 fail), `3457cb54` → `bf63ad5d` | `npm run verify`: 32/32; `bf63ad5d` | exit 0; `tests 32, pass 32, fail 0, skipped 0` | Захищене без змін. Не доведено: Windows, Node 22/24 |
-| T4 | | | | |
+| T4 | `npm run verify`: 34 pass, 5 fail; `actual: 0, expected: 4`; GOOD red; `71f76966`. Наявна поведінка: `hard links…`, `symlinked agent home…` | `npm run verify`: 39/39; `71f76966` | exit 0; `tests 39, pass 39, fail 0, skipped 0` | Захищене без змін. Не доведено: Windows (junction і file symlink), Node 22/24. Те, що цілі посилань не відкриваються, перевіряє T5 |
 | T5 | | | | |
 | T6 | | | | |
 | T7 | | | | |
@@ -159,7 +159,7 @@ updated_at: "2026-12-29"
 | Послідовність | `5c0bd06` roadmap → `building`, далі T1. Roadmap для кроку 1 досі описує ширший обсяг (L, графіки, пошук), ніж spec; змінено лише статус |
 | Витрачено з бюджету | не вимірювали: бюджет і спосіб стеження не задані |
 | Огляд сторінки для T8 | `<світла, темна, вузький екран на http://127.0.0.1:4180/; або не перевірено>` |
-| Поточний обсяг | 8 з 8 задач (останню записано: T3) |
+| Поточний обсяг | 8 з 8 задач (останню записано: T4) |
 | Що далі | пауза: агент зупинився після T1; чекає рішення людини. До T2: пункт 2 «Відкрите до запуску» |
 
 Для звірки змін від базового коміту:
