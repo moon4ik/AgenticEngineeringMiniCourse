@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lstatSync, mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import fs, { lstatSync, mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fixtureHome } from './helpers.js';
@@ -44,6 +45,26 @@ test('equal mtimes are ordered by project folder then file name', (t) => {
   // Code-point order differs from locale order: "B" sorts before "a".
   for (const path of ['-c/a.jsonl', '-c/B.jsonl', '-a/z.jsonl', '-B/y.jsonl']) put(home, path);
   for (let i = 0; i < 3; i++) assert.deepEqual(ids(list()), ['y', 'z', 'B', 'a']);
+});
+
+// Some disks already list names in order, which would hide a missing tie-break; this one
+// hands them over reversed.
+test('equal mtimes keep their order when the disk lists names in reverse', (t) => {
+  const home = tempHome(t);
+  for (const path of ['-c/a.jsonl', '-c/B.jsonl', '-a/z.jsonl', '-B/y.jsonl']) put(home, path);
+  const readdir = fs.readdirSync;
+  let reversed = 0;
+  fs.readdirSync = (...args) => {
+    reversed += 1;
+    return readdir(...args).reverse();
+  };
+  syncBuiltinESMExports();
+  t.after(() => {
+    fs.readdirSync = readdir;
+    syncBuiltinESMExports();
+  });
+  assert.deepEqual(ids(list()), ['y', 'z', 'B', 'a']);
+  assert.ok(reversed > 0, 'precondition: the listing went through the reversed reader');
 });
 
 test('one millisecond decides order within the same shown minute', (t) => {
