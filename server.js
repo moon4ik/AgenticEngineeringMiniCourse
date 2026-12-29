@@ -57,7 +57,13 @@ app.use(errorHandler);
 
 const PORT = Number(process.env.PORT || 4180);
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  app.listen(PORT, '127.0.0.1', () => {
+  // Express 5 calls this on a failed listen too, with the error.
+  app.listen(PORT, '127.0.0.1', (err) => {
+    if (err) {
+      console.error(`agent-ops: cannot listen on 127.0.0.1:${PORT}: ${err.message}`);
+      process.exitCode = 1;
+      return;
+    }
     console.log(`agent-ops on http://127.0.0.1:${PORT}  (CLAUDE_HOME=${claudeHome()})`);
   });
 }

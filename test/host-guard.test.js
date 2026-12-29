@@ -158,3 +158,20 @@ test('skeleton tests pass unchanged', () => {
   assert.equal(run.status, 0, run.stdout);
   assert.match(run.stdout, /^# pass 3$/m);
 });
+
+test('a busy port is reported as a failure', async (t) => {
+  const busy = await new Promise((resolve) => {
+    const s = net.createServer().listen(0, '127.0.0.1', () => resolve(s));
+  });
+  t.after(() => new Promise((resolve) => busy.close(resolve)));
+
+  const run = spawnSync(process.execPath, ['server.js'], {
+    cwd: repoRoot,
+    env: { ...process.env, CLAUDE_HOME: fixtureHome, PORT: String(busy.address().port) },
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /cannot listen on 127\.0\.0\.1/);
+  assert.equal(run.stdout, '');
+});
