@@ -46,7 +46,7 @@ Git не зберігає mtime. `preverify` і `predemo` вирівнюють �
 
 - `server.js`: маршрути Express і складання сторінок.
 - `lib/sources.js`: реєстр джерел. Нове джерело це `lib/<vendor>/index.js`, який викликає `registerSource()`. Реєстрація відбувається на імпорті модуля, тому новий адаптер треба ще й імпортувати в `server.js`; без цього рядка `listSources()` мовчки його не покаже.
-- `lib/claude/index.js`: адаптер Claude Code, віддає `claudeHome()` і `projectsDir()`.
+- `lib/claude/index.js`: адаптер Claude Code, віддає `claudeHome()`, `projectsDir()` і `listSessions()`.
 - `views/`: HTML-шар. Карта шару у `views/AGENTS.md`.
 - `public/style.css`: єдиний стиль, віддається через `express.static`. Токени, компоненти й конвенції вигляду описує `docs/design-system.md`.
 - `test/`: `*.test.js` це ворота; `test/helpers.js` піднімає застосунок на фікстурах, `test/oracle.js` рахує факти з диска.

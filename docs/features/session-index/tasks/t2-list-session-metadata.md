@@ -9,8 +9,8 @@ files_hint: ["lib/claude/index.js", "AGENTS.md"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Додати listSessions: перелік сесій із метаданих, порядок, ліміт і похідний шлях
