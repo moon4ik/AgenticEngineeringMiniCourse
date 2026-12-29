@@ -2,7 +2,7 @@
 status: Draft
 owner: "maintainer"
 reviewers: ["maintainer"]
-updated_at: "2026-12-28"
+updated_at: "2026-12-29"
 feature_size: S
 target_surfaces: [web-frontend, backend-service]
 ---
@@ -10,7 +10,7 @@ target_surfaces: [web-frontend, backend-service]
 # Software Architecture Document — session-index
 
 > Джерела: [spec.md](spec.md), [CONTEXT.md](../../../CONTEXT.md), [карта архітектури](../../architecture-map.md) (`reflects_commit: 272ddd5`, код звірено з поточним), [дизайн-система](../../design-system.md), репозиторні [ADR-0001](../../adr/0001-read-only-agent-home-closed-field-list.md) і [ADR-0003](../../adr/0003-server-rendered-html-csp-state-in-url.md).
-> Усе, що тут описано як зміна, **ще не реалізоване**.
+> Описані тут зміни **реалізовано** (задачі T1–T8). «Стан зараз» у §3 і §5 означає стан до реалізації.
 
 ## 1. Introduction and goals
 
@@ -93,7 +93,7 @@ C4Context
 
 Шари лишаються як є: `server.js` складає сторінку, `lib/` читає джерело, `views/` перетворює дані на рядок HTML. `views/` не імпортує `lib/`.
 
-**Наявні файли (стан зараз):**
+**Наявні файли (стан до реалізації):**
 
 | Файл | Що є |
 |---|---|
@@ -287,10 +287,10 @@ sequenceDiagram
 
 **Правила реалізації потоку:**
 
-- **Корінь.** Одне правило для `statSync` домашньої теки й `projects`, `realpathSync(projects)` та `readdirSync(projects)`: `ENOENT` дає порожній перелік; не тека, `EACCES`, `ELOOP` та інші помилки дають `unreadable`. Теку без права читання `stat` пропускає, а падає вже `readdirSync`. Перевірка домашньої теки окремо потрібна, бо на Windows шлях крізь файл може давати `ENOENT`. Межа symlink це `realpathSync(projects)`.
+- **Корінь.** Одне правило для `statSync` домашньої теки й `projects`, `realpathSync.native(projects)` та `readdirSync(projects)`: `ENOENT` дає порожній перелік; не тека, `EACCES`, `ELOOP` та інші помилки дають `unreadable`. Теку без права читання `stat` пропускає, а падає вже `readdirSync`. Перевірка домашньої теки окремо потрібна, бо на Windows шлях крізь файл може давати `ENOENT`. Межа symlink це `realpathSync.native(projects)`: він повертає написання з диска, тому регістр у `CLAUDE_HOME` чи в цілі посилання не зсуває межу.
 - **Записи кореня.** Тека це проєкт. Symlink лише класифікується (рядків не додає). Решту ігноруємо.
 - **Записи проєкту.** Тільки імена файлів сесій (spec §1: `*.jsonl` без `agent-*.jsonl` та `*.orphaned-*.jsonl`): звичайний файл отримує `lstatSync(..., { bigint: true })`, symlink класифікується.
-- **Symlink прийнятий**, якщо `realpathSync` вдається і ціль або основна сесія (`корінь/проєкт/файл сесії`), або тека проєкту (`корінь/проєкт`). Інакше `rejectedLinks`.
+- **Symlink прийнятий**, якщо `realpathSync.native` вдається і ціль або основна сесія (`корінь/проєкт/файл сесії`), або тека проєкту (`корінь/проєкт`). Інакше `rejectedLinks`.
 - **Читання.** `O_RDONLY | O_NOFOLLOW | O_NONBLOCK` (на Windows двох останніх прапорів немає, тоді 0). Після відкриття: `fstatSync(fd, { bigint: true })` показує звичайний файл із тими самими `dev` та `ino`, що в переліку; `realpath` шляху лежить у корені й веде на той самий файл.
 - **Розбір.** Кожен рядок розбираємо окремо: рядок, що не розбирається або не є обʼєктом (зокрема `null`), пропускаємо й читаємо далі. Останній фрагмент без `\n` беремо лише тоді, коли файл прочитано до кінця. Відповідність `cwd`: `cwd.replace(/[^A-Za-z0-9]/g, '-')` (одиниці UTF-16) дорівнює імені теки; за довжини понад 200 імʼя теки починається з перших 200. Довжина `cwd` не більше 4096, без небезпечних символів. Перший відповідний.
 
@@ -360,7 +360,6 @@ N/A: фіча не додає процесів, портів чи сховищ.
 
 **Accepted debt:**
 - `GET /` привʼязаний до Claude Code, а коментар `lib/sources.js:3-8` обіцяє інше (ADR-0001 фічі; крок 5 roadmap).
-- Callback `app.listen` у `server.js` ігнорує помилку (карта архітектури); ця фіча його не чіпає.
 - Тести скелета не перевіряють директиви CSP і привʼязку до `127.0.0.1`.
 - `docs/architecture-map.md` застаріє після реалізації; оновлює `survey`.
 
