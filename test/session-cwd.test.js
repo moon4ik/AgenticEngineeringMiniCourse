@@ -44,6 +44,20 @@ function rows(limit = 50) {
   return Object.fromEntries(listSessions({ limit }).sessions.map((s) => [s.sessionId, s]));
 }
 
+// Everything printed during the synchronous call `run`, through either stream.
+function printedBy(t, run) {
+  let printed = '';
+  const mocks = [process.stdout, process.stderr].map((stream) => t.mock.method(stream, 'write', (chunk) => {
+    printed += chunk;
+    return true;
+  }));
+  try {
+    return { result: run(), printed };
+  } finally {
+    for (const mock of mocks) mock.mock.restore();
+  }
+}
+
 function assertControl(all) {
   assert.equal(all.control.projectPath, '/ok/control', 'control: a valid cwd must be used');
   assert.equal(all.control.derived, false);
@@ -148,12 +162,11 @@ test('empty file yields a derived row', (t) => {
 
 test('corrupt file yields a derived row', (t) => {
   const home = useHome(t);
-  const logged = t.mock.method(console, 'error', () => {});
   put(home, '-x-y', 'a', `{broken ${MARKER}\n\u0000\u0001\nnull\n[1]\n"text"\n`);
-  const all = rows();
+  const { result: all, printed } = printedBy(t, rows);
   assertDerived(all.a, '-x-y');
   assert.ok(!JSON.stringify(all).includes(MARKER));
-  assert.equal(logged.mock.callCount(), 0);
+  assert.equal(printed, '');
 });
 
 test('corrupt file still uses cwd from a complete record', (t) => {
@@ -190,30 +203,28 @@ test('cwd with unsafe characters is not used', (t) => {
 
 test('foreign or nested cwd is ignored', (t) => {
   const home = useHome(t);
-  const logged = t.mock.method(console, 'error', () => {});
   put(home, '-x-foreign', 'foreign', record(`/elsewhere/${MARKER}`, { message: { content: MARKER } }));
   put(home, '-x-nested', 'nested', `${JSON.stringify({ message: { cwd: '/x/nested', content: MARKER } })}\n`);
   put(home, '-x-number', 'number', `${JSON.stringify({ cwd: 7 })}\n`);
   put(home, '-x-later', 'later', `${record('/elsewhere')}${record('/x/later')}${record('/x-later')}`);
   control(home);
-  const all = rows();
+  const { result: all, printed } = printedBy(t, rows);
   assertControl(all);
   for (const id of ['foreign', 'nested', 'number']) assertDerived(all[id], `-x-${id}`);
   assertUsed(all.later, '/x/later'); // the first matching record wins
   assert.ok(!JSON.stringify(all).includes(MARKER));
-  assert.equal(logged.mock.callCount(), 0);
+  assert.equal(printed, '');
 });
 
 test('unparseable record with cwd is ignored', (t) => {
   const home = useHome(t);
-  const logged = t.mock.method(console, 'error', () => {});
   put(home, '-x-y', 'a', `{"cwd":"/x/y","message":"${MARKER}\n`);
   control(home);
-  const all = rows();
+  const { result: all, printed } = printedBy(t, rows);
   assertControl(all);
   assertDerived(all.a, '-x-y');
   assert.ok(!JSON.stringify(all).includes(MARKER));
-  assert.equal(logged.mock.callCount(), 0);
+  assert.equal(printed, '');
 });
 
 // A filler record sized so that the newline after the cwd record is byte number `end`.
@@ -278,6 +289,40 @@ test('no more than the window is read from shown files only', (t) => {
   assert.deepEqual(log.opened, [shown]);
   assert.ok(log.bytes.get(shown) > 0 && log.bytes.get(shown) <= WINDOW, `read ${log.bytes.get(shown)} bytes`);
   assert.deepEqual([...log.bytes.keys()], [shown]);
+});
+
+test('a failing close does not break the list', (t) => {
+  const home = useHome(t);
+  put(home, '-x-y', 'a', record('/x/y'));
+  intercept(t, 'closeSync', (close, fd) => {
+    close(fd);
+    throw Object.assign(new Error('io'), { code: 'EIO' });
+  });
+  assertUsed(rows().a, '/x/y'); // the content was already read
+});
+
+test('every opened session file is closed', (t) => {
+  const home = useHome(t);
+  put(home, '-x-y', 'read', record('/x/y'), BASE + 1);
+  const swapped = put(home, '-x-y', 'swapped', record('/x/y'));
+  const other = join(home, 'replacement');
+  writeFileSync(other, record('/x/y'));
+  const open = new Set();
+  let opens = 0;
+  intercept(t, 'openSync', (openFile, ...args) => {
+    const fd = openFile(...args);
+    open.add(fd);
+    opens += 1;
+    return fd;
+  });
+  intercept(t, 'closeSync', (close, fd) => {
+    open.delete(fd);
+    return close(fd);
+  });
+  beforeOpen(t, swapped, () => renameSync(other, swapped)); // takes the "cannot be trusted" return
+  assertDerived(rows().swapped, '-x-y');
+  assert.equal(opens, 2);
+  assert.equal(open.size, 0);
 });
 
 test('link targets are never opened', (t) => {

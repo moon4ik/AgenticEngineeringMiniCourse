@@ -74,6 +74,25 @@ test('exactly four rejected links are counted and add no rows', (t) => {
   assert.deepEqual([result.skippedProjects, result.skippedFiles], [0, 0]);
 });
 
+test('each boundary condition rejects a link on its own', (t) => {
+  const home = tempDir(t);
+  useHome(t, home);
+  const projects = join(home, 'projects');
+  write(join(projects, '-one', 'a.jsonl'));
+  const nested = write(join(projects, '-one', 'a', 'subagents', 'chat.jsonl')); // only its depth is wrong
+  const service = write(join(projects, '-one', 'agent-x.jsonl')); // only its name is wrong
+  const links = [
+    [nested, join(projects, '-one', 'nested.jsonl')],
+    [service, join(projects, '-one', 'service.jsonl')],
+    [join(projects, '-one', 'a'), join(projects, 'deep'), 'junction'], // a folder below a project
+  ];
+  for (const [target, path, type] of links) if (!link(t, target, path, type)) return;
+
+  const result = list();
+  assert.deepEqual(rows(result), ['/one a']);
+  assert.equal(result.rejectedLinks, 3);
+});
+
 test('looping or inaccessible link target is rejected', async (t) => {
   await t.test('loop', (t) => {
     const home = tempDir(t);

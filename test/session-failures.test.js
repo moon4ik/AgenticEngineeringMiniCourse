@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs, { chmodSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import './helpers.js';
 import { fixtureHome } from './helpers.js';
 
@@ -168,4 +168,42 @@ test('file removed between listing and metadata is skipped', (t) => {
   const result = list();
   assert.deepEqual(ids(result), ['b']);
   assert.deepEqual([result.total, result.skippedProjects, result.skippedFiles], [1, 0, 1]);
+});
+
+// A session file, a link leading outside and a folder, all named like sessions.
+function mixedProject(t, home) {
+  const outside = join(tempDir(t), 'x.jsonl');
+  writeFileSync(outside, '');
+  put(home, '-p/a.jsonl');
+  put(home, '-p/d.jsonl/inner');
+  put(home, '-good/b.jsonl');
+  return link(t, outside, join(home, 'projects', '-p', 'l.jsonl'));
+}
+
+function assertCountedByType(result) {
+  assert.deepEqual(ids(result), ['b']);
+  assert.deepEqual([result.skippedProjects, result.skippedFiles, result.rejectedLinks], [0, 1, 1]);
+}
+
+test('failing metadata is counted by entry type', (t) => {
+  const home = useHome(t);
+  if (!mixedProject(t, home)) return;
+  intercept(t, 'lstatSync', (lstat, path, options) => {
+    if (path.startsWith(join(home, 'projects', '-p') + sep)) throw denied();
+    return lstat(path, options);
+  });
+  assertCountedByType(list());
+});
+
+test('project without search permission counts entries by type', (t) => {
+  const home = useHome(t);
+  if (!mixedProject(t, home)) return;
+  const dir = join(home, 'projects', '-p');
+  chmodSync(dir, 0o400); // the names can be listed, their metadata cannot
+  locked.push(dir);
+  try {
+    lstatSync(join(dir, 'a.jsonl'));
+    return t.skip('this system ignores folder permissions');
+  } catch { /* metadata really is inaccessible */ }
+  assertCountedByType(list());
 });
