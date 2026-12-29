@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/verify-hook.mjs",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/verify-hook.mjs\"",
             "timeout": 120
           }
         ]

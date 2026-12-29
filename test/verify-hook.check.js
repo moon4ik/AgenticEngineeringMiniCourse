@@ -27,7 +27,7 @@ function runHook(input, cwd) {
 
 test('settings.example.json declares exactly one Stop hook that runs the verify script', () => {
   const example = JSON.parse(read('.claude/settings.example.json'));
-  assert.deepEqual(example, { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node scripts/verify-hook.mjs', timeout: 120 }] }] } });
+  assert.deepEqual(example, { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/verify-hook.mjs"', timeout: 120 }] }] } });
   assert.match(read('.gitignore'), /^\.claude\/settings\.local\.json$/m);
 });
 
