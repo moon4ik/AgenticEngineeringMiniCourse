@@ -80,6 +80,22 @@ test('default list shows all six fixture sessions newest first', async (t) => {
   assert.ok(!html.includes('No slice is wired up yet.'));
 });
 
+test('repeated spaces in cwd are shown as written', async (t) => {
+  const cwd = '/Users/demo/my  app';
+  put(useHome(t), '-Users-demo-my--app/spaced.jsonl', `${JSON.stringify({ cwd })}\n`);
+  const html = await page();
+  assert.ok(html.includes(`<span class="project-name">my  app</span><span class="project-path">${cwd}</span>`));
+
+  // No browser in the gate: check what the served stylesheet tells one to do with the spaces.
+  const css = (await (await srv.get('/style.css')).text()).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const part of ['.project-name', '.project-path']) {
+    const declared = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, selectors]) => selectors.split(',').some((s) => s.trim() === `.project.stacked ${part}`))
+      .flatMap(([, , body]) => [...body.matchAll(/(?:^|;)\s*white-space:\s*([^;]+)/g)].map((m) => m[1].trim()));
+    assert.match(declared.at(-1) ?? '', /^(pre-wrap|break-spaces)$/, `${part} must keep repeated spaces`);
+  }
+});
+
 test('limit keeps only the newest rows and reports shown of total', async (t) => {
   many(useHome(t), 6);
   const html = await page('?limit=3');
