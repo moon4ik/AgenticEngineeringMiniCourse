@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, linkSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import './helpers.js';
+import { fixtureHome } from './helpers.js';
 
 const { listSessions } = await import('../lib/claude/index.js');
 
@@ -21,9 +21,9 @@ function tempDir(t) {
 }
 
 function useHome(t, home) {
-  const previous = process.env.CLAUDE_HOME;
   process.env.CLAUDE_HOME = home;
-  t.after(() => { process.env.CLAUDE_HOME = previous; });
+  // Hooks run first-in, first-out, so every hook restores the same value.
+  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
 }
 
 function write(file, mtime = BASE) {

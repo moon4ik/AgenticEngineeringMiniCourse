@@ -20,9 +20,9 @@ function tempDir(t) {
 }
 
 function useHome(t, home = tempDir(t)) {
-  const previous = process.env.CLAUDE_HOME;
   process.env.CLAUDE_HOME = home;
-  t.after(() => { process.env.CLAUDE_HOME = previous; });
+  // Hooks run first-in, first-out, so every hook restores the same value.
+  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
   return home;
 }
 
@@ -49,12 +49,15 @@ function assertControl(all) {
   assert.equal(all.control.derived, false);
 }
 
+// Taken before any patching: a second patch of one function must not be what gets restored.
+const realFs = { ...fs };
+
 function intercept(t, name, replacement) {
   const original = fs[name];
   fs[name] = (...args) => replacement(original, ...args);
   syncBuiltinESMExports();
   t.after(() => {
-    fs[name] = original;
+    fs[name] = realFs[name];
     syncBuiltinESMExports();
   });
 }

@@ -12,9 +12,9 @@ const { listSessions } = await import('../lib/claude/index.js');
 const BASE = 1_700_000_000; // seconds
 
 function useHome(t, home) {
-  const previous = process.env.CLAUDE_HOME;
   process.env.CLAUDE_HOME = home;
-  t.after(() => { process.env.CLAUDE_HOME = previous; });
+  // Hooks run first-in, first-out, so every hook restores the same value.
+  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
 }
 
 function tempHome(t) {

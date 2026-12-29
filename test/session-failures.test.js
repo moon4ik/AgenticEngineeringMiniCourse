@@ -5,6 +5,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import './helpers.js';
+import { fixtureHome } from './helpers.js';
 
 const { listSessions } = await import('../lib/claude/index.js');
 
@@ -24,9 +25,9 @@ function tempDir(t) {
 }
 
 function useHome(t, home = tempDir(t)) {
-  const previous = process.env.CLAUDE_HOME;
   process.env.CLAUDE_HOME = home;
-  t.after(() => { process.env.CLAUDE_HOME = previous; });
+  // Hooks run first-in, first-out, so every hook restores the same value.
+  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
   return home;
 }
 
@@ -38,12 +39,15 @@ function put(home, path) {
 }
 
 // Replaces a node:fs function, including for modules that import it by name.
+// Taken before any patching: a second patch of one function must not be what gets restored.
+const realFs = { ...fs };
+
 function intercept(t, name, replacement) {
   const original = fs[name];
   fs[name] = (...args) => replacement(original, ...args);
   syncBuiltinESMExports();
   t.after(() => {
-    fs[name] = original;
+    fs[name] = realFs[name];
     syncBuiltinESMExports();
   });
 }
