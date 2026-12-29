@@ -5,9 +5,7 @@ import net from 'node:net';
 import { spawnSync } from 'node:child_process';
 import express from 'express';
 import { startServer, fixtureHome, repoRoot } from './helpers.js';
-
-// Loaded dynamically so that a missing export fails its own test, not the whole file.
-const { isLocalHost, errorHandler } = await import('../server.js');
+import { errorHandler, isLocalHost } from '../server.js';
 
 const srv = await startServer();
 after(() => srv.close());
@@ -88,7 +86,6 @@ test('local names with or without port are served', async () => {
 });
 
 test('local host pattern accepts only the two names', () => {
-  assert.equal(typeof isLocalHost, 'function', 'server.js must export isLocalHost');
   for (const host of ['127.0.0.1', 'localhost', 'LocalHost', '127.0.0.1:4180', 'localhost:1']) {
     assert.equal(isLocalHost(host), true, host);
   }
@@ -118,7 +115,6 @@ test('request errors reveal no details', async (t) => {
 });
 
 test('unexpected error reveals no details', async (t) => {
-  assert.equal(typeof errorHandler, 'function', 'server.js must export errorHandler');
   const logged = t.mock.method(console, 'error', () => {});
 
   const probe = express();

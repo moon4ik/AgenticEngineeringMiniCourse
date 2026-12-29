@@ -1,73 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs, { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
-import './helpers.js';
-import { fixtureHome } from './helpers.js';
-
-const { listSessions } = await import('../lib/claude/index.js');
+import { chmodSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { listSessions } from '../lib/claude/index.js';
+import { intercept, link, put, restoreOnCleanup, tempDir, useHome } from './session-helpers.js';
 
 const EMPTY = { status: 'ok', sessions: [], total: 0, skippedProjects: 0, skippedFiles: 0, rejectedLinks: 0 };
 const UNREADABLE = { ...EMPTY, status: 'unreadable' };
 
-const locked = [];
-
-function tempDir(t) {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-fail-')));
-  // Hooks run in the order they were added, so permissions are restored here, before removal.
-  t.after(() => {
-    for (const path of locked.splice(0)) chmodSync(path, 0o700);
-    rmSync(dir, { recursive: true, force: true });
-  });
-  return dir;
-}
-
-function useHome(t, home = tempDir(t)) {
-  process.env.CLAUDE_HOME = home;
-  // Hooks run first-in, first-out, so every hook restores the same value.
-  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
-  return home;
-}
-
-function put(home, path) {
-  const file = join(home, 'projects', path);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '');
-  return file;
-}
-
-// Replaces a node:fs function, including for modules that import it by name.
-// Taken before any patching: a second patch of one function must not be what gets restored.
-const realFs = { ...fs };
-
-function intercept(t, name, replacement) {
-  const original = fs[name];
-  fs[name] = (...args) => replacement(original, ...args);
-  syncBuiltinESMExports();
-  t.after(() => {
-    fs[name] = realFs[name];
-    syncBuiltinESMExports();
-  });
-}
-
 const denied = () => Object.assign(new Error('denied'), { code: 'EACCES' });
-
-function link(t, target, path, type) {
-  try {
-    symlinkSync(target, path, type);
-    return true;
-  } catch {
-    t.skip('this system does not allow creating symbolic links');
-    return false;
-  }
-}
 
 // Removes the permission to list `dir`; false when the system ignores that (Windows, root).
 function lockDir(t, dir) {
   chmodSync(dir, 0o000);
-  locked.push(dir);
+  restoreOnCleanup(dir);
   try {
     readdirSync(dir);
   } catch {
@@ -200,7 +146,7 @@ test('project without search permission counts entries by type', (t) => {
   if (!mixedProject(t, home)) return;
   const dir = join(home, 'projects', '-p');
   chmodSync(dir, 0o400); // the names can be listed, their metadata cannot
-  locked.push(dir);
+  restoreOnCleanup(dir);
   try {
     lstatSync(join(dir, 'a.jsonl'));
     return t.skip('this system ignores folder permissions');

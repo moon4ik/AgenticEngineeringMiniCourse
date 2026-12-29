@@ -1,48 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, existsSync, linkSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fixtureHome } from './helpers.js';
-
-const { listSessions } = await import('../lib/claude/index.js');
-
-const BASE = 1_700_000_000;
-const locked = [];
-
-function tempDir(t) {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-link-')));
-  // Hooks run in the order they were added, so permissions are restored here, before removal.
-  t.after(() => {
-    for (const path of locked.splice(0)) chmodSync(path, 0o700);
-    rmSync(dir, { recursive: true, force: true }); // removes links, not their targets
-  });
-  return dir;
-}
-
-function useHome(t, home) {
-  process.env.CLAUDE_HOME = home;
-  // Hooks run first-in, first-out, so every hook restores the same value.
-  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
-}
-
-function write(file, mtime = BASE) {
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '');
-  utimesSync(file, mtime, mtime);
-  return file;
-}
-
-function link(t, target, path, type) {
-  try {
-    mkdirSync(dirname(path), { recursive: true });
-    symlinkSync(target, path, type);
-    return true;
-  } catch {
-    t.skip('this system does not allow creating this symbolic link');
-    return false;
-  }
-}
+import { listSessions } from '../lib/claude/index.js';
+import { BASE, link, restoreOnCleanup, tempDir, useHome, write } from './session-helpers.js';
 
 const list = () => listSessions({ limit: 50 });
 const rows = (result) => result.sessions.map((s) => `${s.projectPath} ${s.sessionId}`);
@@ -52,8 +13,8 @@ test('exactly four rejected links are counted and add no rows', (t) => {
   const outside = tempDir(t);
   useHome(t, home);
   const projects = join(home, 'projects');
-  const one = write(join(projects, '-one', 'a.jsonl'), BASE + 2);
-  write(join(projects, '-two', 'b.jsonl'), BASE + 1);
+  const one = write(join(projects, '-one', 'a.jsonl'), { mtime: BASE + 2 });
+  write(join(projects, '-two', 'b.jsonl'), { mtime: BASE + 1 });
   const nested = write(join(projects, '-one', 'a', 'subagents', 'agent-x.jsonl'));
   const external = write(join(outside, 'project', 'x.jsonl'));
   const links = [
@@ -113,7 +74,7 @@ test('looping or inaccessible link target is rejected', async (t) => {
     write(join(dir, 'a.jsonl'));
     if (!link(t, target, join(dir, 'closed.jsonl'))) return;
     chmodSync(dirname(target), 0o000);
-    locked.push(dirname(target));
+    restoreOnCleanup(dirname(target));
     try {
       statSync(target);
       return t.skip('this system ignores folder permissions');

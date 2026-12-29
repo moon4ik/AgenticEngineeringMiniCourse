@@ -1,41 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs, { constants, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
-import { syncBuiltinESMExports } from 'node:module';
+import fs, { constants, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
-import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
+import { listSessions } from '../lib/claude/index.js';
 import { fixtureHome } from './helpers.js';
+import { BASE, intercept, link, printedBy, put as putAt, tempDir, useHome } from './session-helpers.js';
 
-const { listSessions } = await import('../lib/claude/index.js');
-
-const BASE = 1_700_000_000;
 const WINDOW = 65536;
 const MARKER = 'SYNTHETIC-CONVERSATION-MARKER';
-
-function tempDir(t) {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-cwd-')));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-function useHome(t, home = tempDir(t)) {
-  process.env.CLAUDE_HOME = home;
-  // Hooks run first-in, first-out, so every hook restores the same value.
-  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
-  return home;
-}
 
 const folder = (cwd) => cwd.replace(/[^A-Za-z0-9]/g, '-');
 const record = (cwd, extra = {}) => `${JSON.stringify({ type: 'user', ...extra, cwd })}\n`;
 
-function put(home, project, id, content, mtime = BASE) {
-  const file = join(home, 'projects', project, `${id}.jsonl`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, content);
-  utimesSync(file, mtime, mtime);
-  return file;
-}
+const put = (home, project, id, content, mtime = BASE) =>
+  putAt(home, join(project, `${id}.jsonl`), { content, mtime });
 
 // A readable neighbour: without it "no cwd was used" would also hold for code that reads nothing.
 const control = (home) => put(home, folder('/ok/control'), 'control', record('/ok/control'));
@@ -44,36 +23,9 @@ function rows(limit = 50) {
   return Object.fromEntries(listSessions({ limit }).sessions.map((s) => [s.sessionId, s]));
 }
 
-// Everything printed during the synchronous call `run`, through either stream.
-function printedBy(t, run) {
-  let printed = '';
-  const mocks = [process.stdout, process.stderr].map((stream) => t.mock.method(stream, 'write', (chunk) => {
-    printed += chunk;
-    return true;
-  }));
-  try {
-    return { result: run(), printed };
-  } finally {
-    for (const mock of mocks) mock.mock.restore();
-  }
-}
-
 function assertControl(all) {
   assert.equal(all.control.projectPath, '/ok/control', 'control: a valid cwd must be used');
   assert.equal(all.control.derived, false);
-}
-
-// Taken before any patching: a second patch of one function must not be what gets restored.
-const realFs = { ...fs };
-
-function intercept(t, name, replacement) {
-  const original = fs[name];
-  fs[name] = (...args) => replacement(original, ...args);
-  syncBuiltinESMExports();
-  t.after(() => {
-    fs[name] = realFs[name];
-    syncBuiltinESMExports();
-  });
 }
 
 // Records every way of getting at file content, by real path, and passes the call on.
@@ -332,14 +284,13 @@ test('link targets are never opened', (t) => {
   const main = put(home, '-x-one', 'a', record('/x/one'));
   const nested = put(home, join('-x-one', 'a', 'subagents'), 'agent-x', record('/x/one'));
   const external = put(outside, '-x-one', 'x', record('/x/one'));
-  try {
-    symlinkSync(main, join(projects, '-x-one', 'same.jsonl'));
-    symlinkSync(external, join(projects, '-x-one', 'out.jsonl'));
-    symlinkSync(nested, join(projects, '-x-one', 'nested.jsonl'));
-    symlinkSync(join(outside, 'projects'), join(projects, 'elsewhere'), 'junction');
-  } catch {
-    return t.skip('this system does not allow creating symbolic links');
-  }
+  const links = [
+    [main, join(projects, '-x-one', 'same.jsonl')],
+    [external, join(projects, '-x-one', 'out.jsonl')],
+    [nested, join(projects, '-x-one', 'nested.jsonl')],
+    [join(outside, 'projects'), join(projects, 'elsewhere'), 'junction'],
+  ];
+  for (const [target, path, type] of links) if (!link(t, target, path, type)) return;
   const log = watch(t);
   assertUsed(rows().a, '/x/one');
   assert.deepEqual(log.opened, [main]);
@@ -351,11 +302,7 @@ test('file swapped for a link after listing is not read', (t) => {
   const file = put(home, '-x-y', 'a', record('/x/y'));
   control(home);
   const probe = join(home, 'probe');
-  try {
-    symlinkSync(external, probe);
-  } catch {
-    return t.skip('this system does not allow creating symbolic links');
-  }
+  if (!link(t, external, probe)) return;
   const log = watch(t);
   beforeOpen(t, file, () => {
     rmSync(file);
@@ -387,11 +334,7 @@ test('file moved outside the projects folder after listing is not read', (t) => 
   const file = put(home, '-x-y', 'a', record('/x/y'));
   control(home);
   const probe = join(home, 'probe');
-  try {
-    symlinkSync(home, probe, 'junction');
-  } catch {
-    return t.skip('this system does not allow creating symbolic links');
-  }
+  if (!link(t, home, probe, 'junction')) return;
   const log = watch(t);
   beforeOpen(t, file, () => {
     renameSync(dirname(file), outside); // the same inode, now reachable only through a link

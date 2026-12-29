@@ -1,14 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { renderSessionIndex as render } from '../views/session-index.js';
 import { countOccurrences } from './oracle.js';
-
-// A missing module or export fails each test with a clear message, not the whole file.
-const view = await import('../views/session-index.js').catch(() => ({}));
-
-function render(model) {
-  assert.equal(typeof view.renderSessionIndex, 'function', 'views/session-index.js must export renderSessionIndex');
-  return view.renderSessionIndex(model);
-}
+import { viewModel as model } from './session-helpers.js';
 
 const row = (extra = {}) => ({
   sessionId: 'my-session',
@@ -17,18 +11,6 @@ const row = (extra = {}) => ({
   derived: false,
   sizeBytes: 1536,
   mtimeMs: new Date(2026, 2, 5, 7, 4, 59, 999).getTime(),
-  ...extra,
-});
-
-const model = (sessions, extra = {}) => ({
-  status: 'ok',
-  sessions,
-  total: sessions.length,
-  skippedProjects: 0,
-  skippedFiles: 0,
-  rejectedLinks: 0,
-  claudeHome: '/home/demo/.claude',
-  invalidLimit: false,
   ...extra,
 });
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderSessionIndex } from '../views/session-index.js';
 import { countOccurrences } from './oracle.js';
+import { viewModel } from './session-helpers.js';
 
 const WARNING = 'The limit value was not applied. Use a whole number from 1 to 1000. The default of 50 is in effect.';
 const EMPTY = '<p class="empty">No Claude Code sessions found.</p>';
@@ -9,17 +10,7 @@ const UNREADABLE = '<p class="note">Could not read the Claude Code projects fold
 
 const row = { sessionId: 's', projectName: 'p', projectPath: '/p', derived: false, sizeBytes: 1, mtimeMs: 0 };
 
-const render = (extra = {}) => renderSessionIndex({
-  status: 'ok',
-  sessions: [],
-  total: 0,
-  skippedProjects: 0,
-  skippedFiles: 0,
-  rejectedLinks: 0,
-  claudeHome: '/home/demo/.claude',
-  invalidLimit: false,
-  ...extra,
-});
+const render = (extra) => renderSessionIndex(viewModel([], extra));
 
 // Each fragment is present and they appear in the given order.
 function assertOrder(html, fragments) {

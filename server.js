@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { claudeHome, listSessions } from './lib/claude/index.js';
 import { listSources } from './lib/sources.js';
 import { layout } from './views/layout.js';
-import { renderSessionIndex } from './views/session-index.js';
+import { DEFAULT_LIMIT, MAX_LIMIT, renderSessionIndex } from './views/session-index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
@@ -28,9 +28,6 @@ app.use(express.static(join(here, 'public')));
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, sources: listSources(), claudeHome: claudeHome() });
 });
-
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 1000;
 
 // Only plain digits count; a repeated parameter arrives as an array and is refused too.
 function parseLimit(value) {

@@ -2,62 +2,26 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import fs, {
-  constants, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync,
-  rmSync, symlinkSync, utimesSync, writeFileSync,
-} from 'node:fs';
-import { syncBuiltinESMExports } from 'node:module';
+import { constants, lstatSync, readdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
-import { networkInterfaces, tmpdir } from 'node:os';
-import { basename, dirname, join, sep } from 'node:path';
+import { networkInterfaces } from 'node:os';
+import { basename, join, sep } from 'node:path';
 import { fixtureHome, repoRoot, startServer } from './helpers.js';
 import { countOccurrences, sessionFiles } from './oracle.js';
+import { BASE, intercept, link, put as putAt, tempDir, useHome } from './session-helpers.js';
 
 const srv = await startServer();
 after(() => srv.close());
 
-const BASE = 1_700_000_000;
 const WARNING = 'The limit value was not applied.';
 const EMPTY = 'No Claude Code sessions found.';
 const UNREADABLE = 'Could not read the Claude Code projects folder.';
 
-function tempDir(t) {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-route-')));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-function useHome(t, home = tempDir(t)) {
-  process.env.CLAUDE_HOME = home;
-  // Hooks run first-in, first-out, so every hook restores the same value.
-  t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });
-  return home;
-}
-
-function put(home, path, content = '', mtime = BASE) {
-  const file = join(home, 'projects', path);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, content);
-  utimesSync(file, mtime, mtime);
-  return file;
-}
+const put = (home, path, content = '', mtime = BASE) => putAt(home, path, { content, mtime });
 
 const many = (home, n) => {
   for (let i = 1; i <= n; i++) put(home, `-p/s${i}.jsonl`, '', BASE + i);
 };
-
-// Taken before any patching: a second patch of one function must not be what gets restored.
-const realFs = { ...fs };
-
-function intercept(t, name, replacement) {
-  const original = fs[name];
-  fs[name] = (...args) => replacement(original, ...args);
-  syncBuiltinESMExports();
-  t.after(() => {
-    fs[name] = realFs[name];
-    syncBuiltinESMExports();
-  });
-}
 
 const page = async (query = '') => {
   const res = await srv.get(`/${query}`);
@@ -180,11 +144,7 @@ test('symlinked agent home lists the same sessions', async (t) => {
   const real = tempDir(t);
   put(real, '-p/a.jsonl');
   const home = join(tempDir(t), 'home');
-  try {
-    symlinkSync(real, home, 'junction');
-  } catch {
-    return t.skip('this system does not allow creating symbolic links');
-  }
+  if (!link(t, real, home, 'junction')) return;
   useHome(t, home);
   const html = await page();
   assert.deepEqual(listed(html), ['a']);

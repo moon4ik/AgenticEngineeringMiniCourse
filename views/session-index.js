@@ -1,6 +1,10 @@
 // Body of the session list page. layout() is added by the route.
 import { empty, esc } from './layout.js';
 
+// The bounds of `?limit=`: the route applies them and the warning below states them.
+export const DEFAULT_LIMIT = 50;
+export const MAX_LIMIT = 1000;
+
 const UNITS = ['KB', 'MB', 'GB'];
 
 function formatSize(bytes) {
@@ -54,7 +58,7 @@ const note = (message) => `<p class="note">${esc(message)}</p>`;
 // Why the list may be incomplete. The rejected limit value is never echoed back.
 function notices({ invalidLimit, skippedProjects, skippedFiles, rejectedLinks }) {
   return [
-    invalidLimit && 'The limit value was not applied. Use a whole number from 1 to 1000. The default of 50 is in effect.',
+    invalidLimit && `The limit value was not applied. Use a whole number from 1 to ${MAX_LIMIT}. The default of ${DEFAULT_LIMIT} is in effect.`,
     skippedProjects > 0 && `Skipped projects that could not be read: ${skippedProjects}`,
     skippedFiles > 0 && `Skipped session files that could not be read: ${skippedFiles}`,
     rejectedLinks > 0 && `Rejected links: ${rejectedLinks}`,
