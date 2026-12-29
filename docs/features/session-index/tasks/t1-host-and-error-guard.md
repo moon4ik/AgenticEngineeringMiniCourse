@@ -9,8 +9,8 @@ files_hint: ["server.js"]
 owner: "maintainer"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Відхиляти чужий Host на всіх маршрутах і віддавати помилки без подробиць

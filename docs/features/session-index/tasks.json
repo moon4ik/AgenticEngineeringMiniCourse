@@ -15,7 +15,7 @@
         "server.js"
       ],
       "file": "docs/features/session-index/tasks/t1-host-and-error-guard.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

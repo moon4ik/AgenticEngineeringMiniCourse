@@ -1,4 +1,5 @@
 import express from 'express';
+import { STATUS_CODES } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { claudeHome } from './lib/claude/index.js';
@@ -7,6 +8,19 @@ import { layout, empty, esc } from './views/layout.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
+
+// Binding to 127.0.0.1 does not stop DNS rebinding: a foreign name can resolve to it.
+const LOCAL_HOST = /^(127\.0\.0\.1|localhost)(:\d+)?$/i;
+
+export function isLocalHost(host) {
+  return LOCAL_HOST.test(host ?? '');
+}
+
+// Registered before the static files, so the check covers every route.
+app.use((req, res, next) => {
+  if (isLocalHost(req.headers.host)) return next();
+  res.status(403).type('text/plain').send('Forbidden');
+});
 
 app.use(express.static(join(here, 'public')));
 
@@ -22,6 +36,15 @@ app.get('/', (req, res) => {
 ${empty('No slice is wired up yet.')}`,
   }));
 });
+
+// Replaces Express's default handler, which prints the stack and can send it to the client.
+export function errorHandler(err, req, res, next) {
+  if (res.headersSent) return res.destroy();
+  const status = err?.status >= 400 && err.status < 500 ? err.status : 500;
+  res.status(status).type('text/plain').send(status === 500 ? 'Internal error' : STATUS_CODES[status]);
+}
+
+app.use(errorHandler);
 
 const PORT = Number(process.env.PORT || 4180);
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

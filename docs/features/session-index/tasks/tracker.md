@@ -7,7 +7,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | [Відхиляти чужий Host на всіх маршрутах і віддавати помилки без подробиць](./t1-host-and-error-guard.md) | ports | maintainer | S | — | todo | — |
+| T1 | [Відхиляти чужий Host на всіх маршрутах і віддавати помилки без подробиць](./t1-host-and-error-guard.md) | ports | maintainer | S | — | done | COMMIT |
 | T2 | [Додати listSessions: перелік сесій із метаданих, порядок, ліміт і похідний шлях](./t2-list-session-metadata.md) | infra | maintainer | M | — | todo | — |
 | T3 | [Відрізняти порожнє джерело від непрочитаного й рахувати пропущені проєкти та файли](./t3-source-and-partial-failures.md) | infra | maintainer | S | T2 | todo | — |
 | T4 | [Класифікувати symlink у межах теки проєктів і рахувати відхилені](./t4-symlink-boundary.md) | infra | maintainer | M | T3 | todo | — |
