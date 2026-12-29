@@ -93,7 +93,7 @@
         "lib/claude/index.js"
       ],
       "file": "docs/features/session-index/tasks/t5-bounded-cwd-read.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
