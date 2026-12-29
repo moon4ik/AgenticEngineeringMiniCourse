@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js", "public/style.css", "views/AGENTS.md", "d
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Створити renderSessionIndex із таблицею сесій і стилем .project.stacked

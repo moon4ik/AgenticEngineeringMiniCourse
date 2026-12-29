@@ -433,6 +433,10 @@ td.when { white-space: nowrap; }
 .project-name { font-weight: 600; white-space: nowrap; }
 .project-path { color: var(--muted); font-size: var(--size-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
 .project-name + .project-path { margin-left: var(--s2); }
+/* stacked: the path goes under the name and wraps instead of being cut */
+.project.stacked { flex-direction: column; align-items: flex-start; gap: 0; }
+.project.stacked .project-name, .project.stacked .project-path { white-space: normal; overflow: visible; max-width: 100%; overflow-wrap: anywhere; }
+.project.stacked .project-name + .project-path { margin-left: 0; }
 .title { font-weight: 500; }
 .untitled { color: var(--muted); font-style: italic; }
 

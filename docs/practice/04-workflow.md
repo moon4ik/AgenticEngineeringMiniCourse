@@ -136,7 +136,7 @@ updated_at: "2026-12-29"
 | T3 | `npm run verify`: 24 pass, 8 fail; напр. `ENOTDIR: not a directory, scandir …/projects`; GOOD red. Наявна поведінка: `missing home…`, `no eligible files is empty`. Очищення в тесті мало помилку (порядок `t.after`): виправлено, RED повторено на коді з `HEAD` (ті самі 8 fail), `3457cb54` → `bf63ad5d` | `npm run verify`: 32/32; `bf63ad5d` | exit 0; `tests 32, pass 32, fail 0, skipped 0` | Захищене без змін. Не доведено: Windows, Node 22/24 |
 | T4 | `npm run verify`: 34 pass, 5 fail; `actual: 0, expected: 4`; GOOD red; `71f76966`. Наявна поведінка: `hard links…`, `symlinked agent home…` | `npm run verify`: 39/39; `71f76966` | exit 0; `tests 39, pass 39, fail 0, skipped 0` | Захищене без змін. Не доведено: Windows (junction і file symlink), Node 22/24. Те, що цілі посилань не відкриваються, перевіряє T5 |
 | T5 | `npm run verify` / `node --test test/session-cwd.test.js`: 16 fail, 2 pass; напр. `actual: [ /a/my/api, null, true ]`; GOOD red; `422ed130`. Перший прогін (`c48e59f1`) показав 3 слабкі тести: похідний шлях збігався з `cwd`; додано перевірку `derived` до коду. Наявна поведінка: `empty file…`, `corrupt file yields a derived row` | `npm run verify`: 57/57; `422ed130` | exit 0; `tests 57, pass 57, fail 0, skipped 0` | Захищене без змін. Не доведено: `dev`/`ino` на Windows, Node 22/24, справжній FIFO (лише сокет і прапори). Понад план: `file moved outside the projects folder…` (FR-14 «досі лежить у теці») |
-| T6 | | | | |
+| T6 | `node --test test/session-view.test.js`: 3 fail; `views/session-index.js must export renderSessionIndex`; GOOD red; `43ff97f6` | `npm run verify`: 60/60; `43ff97f6` | exit 0; `tests 60, pass 60, fail 0, skipped 0` | Захищене без змін. Стиль `.project.stacked` тестом не перевіряється; огляд у браузері в T8 |
 | T7 | | | | |
 | T8 | | | | |
 
@@ -159,7 +159,7 @@ updated_at: "2026-12-29"
 | Послідовність | `5c0bd06` roadmap → `building`, далі T1. Roadmap для кроку 1 досі описує ширший обсяг (L, графіки, пошук), ніж spec; змінено лише статус |
 | Витрачено з бюджету | не вимірювали: бюджет і спосіб стеження не задані |
 | Огляд сторінки для T8 | `<світла, темна, вузький екран на http://127.0.0.1:4180/; або не перевірено>` |
-| Поточний обсяг | 8 з 8 задач (останню записано: T5) |
+| Поточний обсяг | 8 з 8 задач (останню записано: T6) |
 | Що далі | пауза: агент зупинився після T1; чекає рішення людини. До T2: пункт 2 «Відкрите до запуску» |
 
 Для звірки змін від базового коміту:
