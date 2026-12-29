@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, linkSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fixtureHome } from './helpers.js';
@@ -142,6 +142,32 @@ test('symlinked agent home lists the same sessions', (t) => {
   useHome(t, home);
   assert.deepEqual(list(), direct);
   assert.equal(direct.total, 1);
+});
+
+test('letter case in the home or a link target does not move the boundary', (t) => {
+  const base = tempDir(t);
+  const outside = tempDir(t);
+  const home = join(base, 'Home');
+  const projects = join(home, 'projects');
+  const session = write(join(projects, '-p', 'a.jsonl'));
+  const external = write(join(outside, 'x.jsonl'));
+  const otherHome = join(base, 'HOME');
+  if (!existsSync(otherHome)) return t.skip('this file system is case-sensitive');
+  const otherProjects = join(otherHome, 'projects');
+  const links = [
+    [session, join(projects, '-p', 'same.jsonl')],
+    [join(otherProjects, '-p', 'a.jsonl'), join(projects, '-p', 'other.jsonl')],
+    [join(otherProjects, '-p'), join(projects, 'alias'), 'junction'],
+    [external, join(projects, '-p', 'out.jsonl')], // still outside, whatever the case
+  ];
+  for (const [target, path, type] of links) if (!link(t, target, path, type)) return;
+
+  for (const spelling of [home, otherHome]) {
+    useHome(t, spelling);
+    const result = list();
+    assert.deepEqual(rows(result), ['/p a'], spelling);
+    assert.equal(result.rejectedLinks, 1, spelling);
+  }
 });
 
 test('symlinked projects folder is the boundary', (t) => {
