@@ -9,8 +9,8 @@ files_hint: ["lib/claude/index.js"]
 owner: "maintainer"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Відрізняти порожнє джерело від непрочитаного й рахувати пропущені проєкти та файли

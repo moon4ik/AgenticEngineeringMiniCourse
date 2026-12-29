@@ -54,7 +54,7 @@
         "lib/claude/index.js"
       ],
       "file": "docs/features/session-index/tasks/t3-source-and-partial-failures.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
