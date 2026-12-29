@@ -1,5 +1,5 @@
 // Body of the session list page. layout() is added by the route.
-import { esc } from './layout.js';
+import { empty, esc } from './layout.js';
 
 const UNITS = ['KB', 'MB', 'GB'];
 
@@ -48,8 +48,30 @@ ${sessions.map(renderRow).join('\n')}
 </div>`;
 }
 
-export function renderSessionIndex({ sessions, claudeHome }) {
-  return `<h1>agent-ops</h1>
-<p class="sub">Reading ${esc(claudeHome)}</p>
-${renderTable(sessions)}`;
+const note = (message) => `<p class="note">${esc(message)}</p>`;
+
+// Why the list may be incomplete. The rejected limit value is never echoed back.
+function notices({ invalidLimit, skippedProjects, skippedFiles, rejectedLinks }) {
+  return [
+    invalidLimit && 'The limit value was not applied. Use a whole number from 1 to 1000. The default of 50 is in effect.',
+    skippedProjects > 0 && `Skipped projects that could not be read: ${skippedProjects}`,
+    skippedFiles > 0 && `Skipped session files that could not be read: ${skippedFiles}`,
+    rejectedLinks > 0 && `Rejected links: ${rejectedLinks}`,
+  ].filter(Boolean).map(note);
+}
+
+function content({ status, sessions, total }) {
+  if (status === 'unreadable') return [note('Could not read the Claude Code projects folder.')];
+  if (total === 0) return [empty('No Claude Code sessions found.')];
+  const count = total > sessions.length ? [`<p class="sub">Showing ${sessions.length} of ${total} sessions</p>`] : [];
+  return [...count, renderTable(sessions)];
+}
+
+export function renderSessionIndex(model) {
+  return [
+    '<h1>agent-ops</h1>',
+    `<p class="sub">Reading ${esc(model.claudeHome)}</p>`,
+    ...notices(model),
+    ...content(model),
+  ].join('\n');
 }

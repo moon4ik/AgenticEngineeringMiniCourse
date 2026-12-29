@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js"]
 owner: "maintainer"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Додати в renderSessionIndex порожній стан, помилку, пропуски, обрізання й попередження limit

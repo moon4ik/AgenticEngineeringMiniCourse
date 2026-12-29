@@ -135,7 +135,7 @@
         "views/session-index.js"
       ],
       "file": "docs/features/session-index/tasks/t7-page-states-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
