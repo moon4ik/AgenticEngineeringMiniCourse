@@ -44,7 +44,7 @@ test('row renders project, id, size and local time', () => {
   assert.ok(html.includes('<td class="when" data-label="Modified">2026-03-05 07:04</td>'));
   assert.ok(!html.includes('derived path'));
 
-  const sizes = [[0, '0 B'], [1023, '1023 B'], [1024, '1.0 KB'], [1048575, '1024.0 KB'], [1048576, '1.0 MB'], [1610612736, '1.5 GB']];
+  const sizes = [[0, '0 B'], [1023, '1023 B'], [1024, '1.0 KB'], [1048524, '1023.9 KB'], [1048525, '1.0 MB'], [1048575, '1.0 MB'], [1048576, '1.0 MB'], [1073741823, '1.0 GB'], [1610612736, '1.5 GB']];
   for (const [sizeBytes, shown] of sizes) {
     assert.ok(render(model([row({ sizeBytes })])).includes(`data-label="Size">${shown}</td>`), shown);
   }
