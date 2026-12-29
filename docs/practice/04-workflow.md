@@ -138,7 +138,7 @@ updated_at: "2026-12-29"
 | T5 | `npm run verify` / `node --test test/session-cwd.test.js`: 16 fail, 2 pass; напр. `actual: [ /a/my/api, null, true ]`; GOOD red; `422ed130`. Перший прогін (`c48e59f1`) показав 3 слабкі тести: похідний шлях збігався з `cwd`; додано перевірку `derived` до коду. Наявна поведінка: `empty file…`, `corrupt file yields a derived row` | `npm run verify`: 57/57; `422ed130` | exit 0; `tests 57, pass 57, fail 0, skipped 0` | Захищене без змін. Не доведено: `dev`/`ino` на Windows, Node 22/24, справжній FIFO (лише сокет і прапори). Понад план: `file moved outside the projects folder…` (FR-14 «досі лежить у теці») |
 | T6 | `node --test test/session-view.test.js`: 3 fail; `views/session-index.js must export renderSessionIndex`; GOOD red; `43ff97f6` | `npm run verify`: 60/60; `43ff97f6` | exit 0; `tests 60, pass 60, fail 0, skipped 0` | Захищене без змін. Стиль `.project.stacked` тестом не перевіряється; огляд у браузері в T8 |
 | T7 | `node --test test/session-view-states.test.js`: 4 fail; `missing: <p class="note">Could not read…`; GOOD red; `e4d7c264` | `npm run verify`: 64/64; `e4d7c264` | exit 0; `tests 64, pass 64, fail 0, skipped 0` | Захищене без змін. Понад назви з плану: тест обрізання (DoD, AC-04) |
-| T8 | | | | |
+| T8 | `node --test test/session-route.test.js`: 14 fail; напр. `actual: [], expected: [ s6, s5, s4 ]`; GOOD red; `f1f84b8c`. Наявна поведінка: `skeleton tests pass unchanged` (у `host-guard.test.js`) | `npm run verify`: 78/78; `f1f84b8c` | exit 0; `tests 78, pass 78, fail 0, skipped 0`; усі 60 назв із Test plan є у виводі як pass | Захищене без змін. Огляд сторінки: людина, «Все гаразд». Не доведено: Windows, Linux, Node 22/24, CI |
 
 **T1, за назвами тестів** (`test/host-guard.test.js`, 2026-12-29):
 
@@ -157,10 +157,10 @@ updated_at: "2026-12-29"
 | Хеш налаштувань при допуску | `74490b47fe867264a6fe1b537675831d62fb6b12` (зняв агент перед T1; той самий після gate) |
 | Рішення людини після T1 | продовжити (запит 2026-12-29: «Продовжуй решту погодженого плану»; записав агент) |
 | Послідовність | `5c0bd06` roadmap → `building`, далі T1. Roadmap для кроку 1 досі описує ширший обсяг (L, графіки, пошук), ніж spec; змінено лише статус |
-| Витрачено з бюджету | не вимірювали: бюджет і спосіб стеження не задані |
-| Огляд сторінки для T8 | `<світла, темна, вузький екран на http://127.0.0.1:4180/; або не перевірено>` |
-| Поточний обсяг | 8 з 8 задач (останню записано: T7) |
-| Що далі | пауза: агент зупинився після T1; чекає рішення людини. До T2: пункт 2 «Відкрите до запуску» |
+| Витрачено з бюджету | робота агента T2–T8 до запиту на огляд: близько 6 хв (13:01–13:06); разом із очікуванням відповіді людини на 15:14 минуло 2 год 13 хв, тобто понад ліміт 60 хв за годинником |
+| Огляд сторінки для T8 | людина 2026-12-29 на http://127.0.0.1:4180/ (світла й темна тема, вузький екран, `?limit=3`, `?limit=0`): «Все гаразд» (записав агент). Процес `demo` агент зупинив |
+| Поточний обсяг | 8 з 8 задач `done` |
+| Що далі | `implement` завершено, агент зупинився. Далі крок 8 (людина): перегляд diff і доказів T2–T8, потім `/sdd:review session-index` і обовʼязковий `/security-review`; припущення spec §8 перевірити before `/sdd:ship` |
 
 Для звірки змін від базового коміту:
 

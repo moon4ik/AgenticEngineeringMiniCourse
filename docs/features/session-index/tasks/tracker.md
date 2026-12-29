@@ -14,6 +14,6 @@
 | T5 | [Читати відповідний cwd показаних рядків з обмеженнями FR-14](./t5-bounded-cwd-read.md) | infra | maintainer | M | T4 | done | COMMIT |
 | T6 | [Створити renderSessionIndex із таблицею сесій і стилем .project.stacked](./t6-session-table-view.md) | ui | maintainer | M | — | done | COMMIT |
 | T7 | [Додати в renderSessionIndex порожній стан, помилку, пропуски, обрізання й попередження limit](./t7-page-states-view.md) | ui | maintainer | S | T6 | done | COMMIT |
-| T8 | [Підключити список сесій до GET / із розбором limit](./t8-wire-session-index-route.md) | ports | maintainer | M | T1, T5, T7 | todo | — |
+| T8 | [Підключити список сесій до GET / із розбором limit](./t8-wire-session-index-route.md) | ports | maintainer | M | T1, T5, T7 | done | COMMIT |
 
 **Total:** 8 tasks. Estimate: S або M, кожна не більше робочого дня.

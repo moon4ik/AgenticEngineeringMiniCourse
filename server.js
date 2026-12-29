@@ -2,9 +2,10 @@ import express from 'express';
 import { STATUS_CODES } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claudeHome } from './lib/claude/index.js';
+import { claudeHome, listSessions } from './lib/claude/index.js';
 import { listSources } from './lib/sources.js';
-import { layout, empty, esc } from './views/layout.js';
+import { layout } from './views/layout.js';
+import { renderSessionIndex } from './views/session-index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
@@ -28,13 +29,21 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, sources: listSources(), claudeHome: claudeHome() });
 });
 
+const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 1000;
+
+// Only plain digits count; a repeated parameter arrives as an array and is refused too.
+function parseLimit(value) {
+  if (value === undefined) return { limit: DEFAULT_LIMIT, invalidLimit: false };
+  const n = typeof value === 'string' && /^[0-9]+$/.test(value) ? Number(value) : 0;
+  const invalidLimit = n < 1 || n > MAX_LIMIT;
+  return { limit: invalidLimit ? DEFAULT_LIMIT : n, invalidLimit };
+}
+
 app.get('/', (req, res) => {
-  res.type('html').send(layout({
-    title: 'agent-ops',
-    body: `<h1>agent-ops</h1>
-<p class="sub">Reading ${esc(claudeHome())}</p>
-${empty('No slice is wired up yet.')}`,
-  }));
+  const { limit, invalidLimit } = parseLimit(req.query.limit);
+  const model = { ...listSessions({ limit }), claudeHome: claudeHome(), invalidLimit };
+  res.type('html').send(layout({ title: 'agent-ops', body: renderSessionIndex(model) }));
 });
 
 // Replaces Express's default handler, which prints the stack and can send it to the client.

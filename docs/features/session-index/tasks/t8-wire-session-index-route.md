@@ -9,8 +9,8 @@ files_hint: ["server.js"]
 owner: "maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Підключити список сесій до GET / із розбором limit
