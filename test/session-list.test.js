@@ -19,7 +19,7 @@ function useHome(t, home) {
 }
 
 function tempHome(t) {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), 'aod-list-')));
+  const home = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-list-')));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   useHome(t, home);
   return home;

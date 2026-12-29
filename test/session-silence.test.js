@@ -11,7 +11,7 @@ import { fixtureHome } from './helpers.js';
 const { listSessions } = await import('../lib/claude/index.js');
 
 function tempHome(t) {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), 'aod-silence-')));
+  const home = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-silence-')));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   process.env.CLAUDE_HOME = home;
   t.after(() => { process.env.CLAUDE_HOME = fixtureHome; });

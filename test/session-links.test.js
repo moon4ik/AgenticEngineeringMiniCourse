@@ -11,7 +11,7 @@ const BASE = 1_700_000_000;
 const locked = [];
 
 function tempDir(t) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'aod-link-')));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-link-')));
   // Hooks run in the order they were added, so permissions are restored here, before removal.
   t.after(() => {
     for (const path of locked.splice(0)) chmodSync(path, 0o700);

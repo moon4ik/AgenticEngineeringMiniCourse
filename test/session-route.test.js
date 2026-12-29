@@ -22,7 +22,7 @@ const EMPTY = 'No Claude Code sessions found.';
 const UNREADABLE = 'Could not read the Claude Code projects folder.';
 
 function tempDir(t) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'aod-route-')));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-route-')));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

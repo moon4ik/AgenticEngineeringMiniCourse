@@ -14,7 +14,7 @@ const WINDOW = 65536;
 const MARKER = 'SYNTHETIC-CONVERSATION-MARKER';
 
 function tempDir(t) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'aod-cwd-')));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'aod-cwd-')));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -80,7 +80,7 @@ function intercept(t, name, replacement) {
 function watch(t) {
   const log = { opened: [], bytes: new Map() };
   const byFd = new Map();
-  const real = fs.realpathSync;
+  const real = fs.realpathSync.native;
   const name = (path) => { try { return real(path); } catch { return String(path); } };
   const count = (path, n) => log.bytes.set(path, (log.bytes.get(path) ?? 0) + n);
   intercept(t, 'openSync', (open, path, ...rest) => {
